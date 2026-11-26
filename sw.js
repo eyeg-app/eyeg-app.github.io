@@ -1,5 +1,5 @@
 /* EyeG · service worker — guarda a "casca" para abrir rápido. Dados sempre pela rede. */
-const CACHE = 'eyeg-1.0.0';
+const CACHE = 'eyeg-1.0.1';
 const ARQS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   './eyeg.png', './unilever.png', './objetiva.png', './clauze.svg'];
 

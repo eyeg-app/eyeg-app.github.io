@@ -67,9 +67,10 @@ details.box summary::before{content:"▸ ";}details[open].box summary::before{co
 .ft button{border:0;background:none;color:#8A97AB;font:inherit;text-decoration:underline}
 .msg{padding:10px 12px;border-radius:10px;font-size:13.5px;margin-bottom:10px}
 .msg.erro{background:#FDECEA;color:#8E2A1F}.msg.ok{background:#DFF5E6;color:#17733A}.msg.info{background:#E6F1FB;color:#164A75}
-.modal{position:fixed;inset:0;background:rgba(11,42,91,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal{position:fixed;inset:0;background:rgba(11,42,91,.45);display:none;align-items:flex-start;justify-content:center;z-index:20}
 .modal.on{display:flex}
-.sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));max-height:80vh;display:flex;flex-direction:column}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:0 0 18px 18px;padding:calc(12px + env(safe-area-inset-top)) 14px 10px;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.sheet .dica{font-size:12px;color:#8A97AB;margin-top:6px}
 .sheet .lista{overflow:auto;margin-top:10px}
 .sheet .lista button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #EEF2F7;background:none;font:inherit;padding:12px 6px;color:var(--txt)}
 .sobre{text-align:center}
@@ -155,7 +156,8 @@ details.box summary::before{content:"▸ ";}details[open].box summary::before{co
 </div>
 
 <div class="modal" id="modal"><div class="sheet">
-  <div class="row"><input id="mdBusca" placeholder="Buscar…"><button class="x" id="mdFechar" aria-label="Fechar">✕</button></div>
+  <div class="row"><input id="mdBusca" placeholder="Toque aqui para digitar…" enterkeyhint="search"><button class="x" id="mdFechar" aria-label="Fechar">✕</button></div>
+  <div class="dica">Role a lista e toque no nome, ou digite parte dele.</div>
   <div class="lista" id="mdLista"></div>
 </div></div>
 
@@ -166,7 +168,7 @@ details.box summary::before{content:"▸ ";}details[open].box summary::before{co
    EyeG · casca · v1.0-demo · © 2026 Clauze
    ========================================================= */
 const API = 'https://script.google.com/macros/s/AKfycby3S1lAcfhoLPGqt2LXaJ544gLbQitdUt7K-xRinBlSvL_jbUI1IaopBH4q-sDvqy-f5w/exec';
-const VER = '1.0-demo';
+const VER = '1.0.1-demo';
 const $ = id => document.getElementById(id);
 const st = { token: null, sup: null, cad: null, proj: null, form: null, onepage: null, pilha: [] };
 
@@ -294,8 +296,14 @@ function abrirBusca(itens, escolher) {
     $('mdLista').querySelectorAll('button').forEach(b => b.onclick = () => { escolher(b.dataset.v); fecharBusca(); });
   };
   $('mdBusca').oninput = e => pintar(e.target.value); pintar('');
-  setTimeout(() => $('mdBusca').focus(), 50);
+  ajustarSheet(); $('mdLista').scrollTop = 0;
 }
+/* a janela de busca encolhe para caber acima do teclado */
+function ajustarSheet() {
+  const vv = window.visualViewport; const h = vv ? vv.height : window.innerHeight;
+  document.querySelector('.sheet').style.maxHeight = Math.round(h - 8) + 'px';
+}
+if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { if ($('modal').classList.contains('on')) ajustarSheet(); });
 function fecharBusca() { $('modal').classList.remove('on'); }
 $('mdFechar').onclick = fecharBusca;
 $('modal').onclick = e => { if (e.target.id === 'modal') fecharBusca(); };
